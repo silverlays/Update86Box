@@ -88,13 +88,6 @@
      </layout>
     </item>
     <item>
-     <widget class="QCheckBox" name="newDynarecCheckBox">
-      <property name="text">
-       <string>New dynarec</string>
-      </property>
-     </widget>
-    </item>
-    <item>
      <widget class="QCheckBox" name="updateRomsCheckBox">
       <property name="text">
        <string>Update roms</string>

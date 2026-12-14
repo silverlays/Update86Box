@@ -1,10 +1,9 @@
 import os, sys
 
-
 ### VERSION
 VERSION_MAJOR = 1
 VERSION_MINOR = 2
-VERSION_PATCH = 0
+VERSION_PATCH = 1
 
 
 ### LOCAL

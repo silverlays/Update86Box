@@ -3,7 +3,7 @@
 ################################################################################
 ## Form generated from reading UI file 'mainwindow.ui'
 ##
-## Created by: Qt User Interface Compiler version 6.10.1
+## Created by: Qt User Interface Compiler version 6.11.1
 ##
 ## WARNING! All changes made in this file will be lost when recompiling UI file!
 ################################################################################
@@ -73,11 +73,6 @@ class Ui_MainWindow(object):
 
 
         self.verticalLayout_4.addLayout(self.horizontalLayout)
-
-        self.newDynarecCheckBox = QCheckBox(self.centralwidget)
-        self.newDynarecCheckBox.setObjectName(u"newDynarecCheckBox")
-
-        self.verticalLayout_4.addWidget(self.newDynarecCheckBox)
 
         self.updateRomsCheckBox = QCheckBox(self.centralwidget)
         self.updateRomsCheckBox.setObjectName(u"updateRomsCheckBox")
@@ -176,7 +171,6 @@ class Ui_MainWindow(object):
         self.installedBuildLabel.setText("")
         self.groupBox_3.setTitle(QCoreApplication.translate("MainWindow", u"Lastest build", None))
         self.lastestBuildLabel.setText("")
-        self.newDynarecCheckBox.setText(QCoreApplication.translate("MainWindow", u"New dynarec", None))
         self.updateRomsCheckBox.setText(QCoreApplication.translate("MainWindow", u"Update roms", None))
         self.groupBox.setTitle(QCoreApplication.translate("MainWindow", u"Changelog", None))
         self.changelogTextBrowser.setMarkdown(QCoreApplication.translate("MainWindow", u"Loading changelog...\n"

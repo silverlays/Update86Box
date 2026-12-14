@@ -100,7 +100,7 @@ class Remote:
 
     @classmethod
     def download86Box(
-        cls, ndr: bool, pb: ProgressBarCustom | None, callback: SignalInstance | None
+        cls, pb: ProgressBarCustom | None, callback: SignalInstance | None
     ):
         """Download the last artifact of 86Box from Jenkins.
 
@@ -112,7 +112,7 @@ class Remote:
         if cls._jenkins_last_build == -1:
             StatusText.setText("No remote build found.")
 
-        worker = DownloadWorker(cls._buildArtifactURL(ndr), ZIP_86BOX_FILE)
+        worker = DownloadWorker(cls._buildArtifactURL(), ZIP_86BOX_FILE)
         if pb:
             worker.aborted.connect(pb.showErrorText)
             worker.initiated.connect(pb.showInformationText)
@@ -180,14 +180,7 @@ class Remote:
             return cls._markdown_text
 
     @classmethod
-    def _buildArtifactURL(cls, ndr: bool):
-        # No more old/new recompiler ?
-        # FIX ME
-        # if ndr:
-        #     return f"{JENKINS_BASE_URL}/{cls._jenkins_last_build}/artifact/New Recompiler (beta)/Windows - x64 (64-bit)/86Box-NDR-Windows-64-b{cls._jenkins_last_build}.zip"
-        # else:
-        #     return f"{JENKINS_BASE_URL}/{cls._jenkins_last_build}/artifact/Old Recompiler (recommended)/Windows - x64 (64-bit)/86Box-Windows-64-b{cls._jenkins_last_build}.zip"
-
+    def _buildArtifactURL(cls):
         return f"{JENKINS_BASE_URL}/{cls._jenkins_last_build}/artifact/Windows - x64 (64-bit)/86Box-Windows-64-b{cls._jenkins_last_build}.zip"
 
     @classmethod

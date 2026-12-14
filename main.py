@@ -70,7 +70,6 @@ class Main(QMainWindow, Ui_MainWindow):
         self.download_finished.connect(self.on_download_finished)
 
         ## Widgets events
-        self.newDynarecCheckBox.toggled.connect(self.on_new_dynarec_toggled)
         self.updateNowPushButton.clicked.connect(self.updateNow)
         self.notNowPushButton.clicked.connect(self.launchCommandLine)
         self.notNowPushButton.clicked.connect(self.close)
@@ -82,7 +81,6 @@ class Main(QMainWindow, Ui_MainWindow):
         self.setWindowFlags(Qt.WindowType.WindowCloseButtonHint)
 
         # Widgets properties
-        self.newDynarecCheckBox.setChecked(self.settings.new_dynarec)  # type: ignore
         self.installedBuildLabel.setText(str(l.build))
         self.lastestBuildLabel.setText(str(r._jenkins_last_build))
         self.commandLineCheckBox.toggled.connect(self.commandLineLineEdit.setEnabled)
@@ -113,9 +111,6 @@ class Main(QMainWindow, Ui_MainWindow):
     def on_changelog_received(self, changelog: str):
         self.changelogTextBrowser.setMarkdown(changelog)
 
-    def on_new_dynarec_toggled(self, checked: bool):
-        self.settings.new_dynarec = checked
-
     def on_update_commandline_button_clicked(self):
         try:
             self.settings.command_line = self.commandLineLineEdit.text()
@@ -132,9 +127,7 @@ class Main(QMainWindow, Ui_MainWindow):
         self.pbc_86Box = ProgressBarCustom(ZIP_86BOX_NAME)
         self.updateNowPushButton.setEnabled(False)
         self.statusbar.addWidget(self.pbc_86Box)
-        r.download86Box(
-            self.newDynarecCheckBox.isChecked(), self.pbc_86Box, self.download_finished
-        )
+        r.download86Box(self.pbc_86Box, self.download_finished)
 
         if self.updateRomsCheckBox.isChecked():
             self.pbc_roms = ProgressBarCustom(ZIP_ROMS_NAME)
