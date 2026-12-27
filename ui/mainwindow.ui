@@ -109,7 +109,7 @@
           <bool>true</bool>
          </property>
          <property name="markdown">
-          <string>Loading changelog...
+          <string>**Loading changelog...**
 
 </string>
          </property>

@@ -20,11 +20,62 @@ from progressbar import ProgressBarCustom
 
 
 class LoadingWorker(QObject):
-    changelog_finished = Signal(str)
+    changelog_started = Signal(int)  # int: Total
+    changelog_progress = Signal(int, int)  # int: index, int: total
+    changelog_finished = Signal(str)  # str: markdown_text
+
+    markdown_text = ""
+    index = 1
+    total = 0
 
     def run(self):
-        changelog = r.getChangelog(l.build)
-        self.changelog_finished.emit(changelog)
+        local_build = l.build if l.build else -1
+        remote_build = r._jenkins_last_build if r._jenkins_last_build else -1
+        self.total = remote_build - local_build
+
+        if local_build == remote_build:
+            self.changelog_finished.emit("You already have the last build.")
+            return
+
+        if local_build == -1:
+            self.changelog_finished.emit(
+                f"### Too long to be parsed here.  \n####  \n#### Complete changelog can be viewed here: [{JENKINS_BASE_URL}/changes]({JENKINS_BASE_URL}/changes)"
+            )
+            return
+
+        self.changelog_started.emit(self.total)
+
+        for current_build in range(remote_build, local_build, -1):
+            build_data = r.getBuildChangelog(current_build)
+
+            if build_data and type(build_data) == dict:
+                self._AddChangesToMarkdown(current_build, build_data)
+                self.index += 1
+                self.changelog_progress.emit(self.index, self.total)
+            else:
+                self.changelog_finished.emit(build_data)
+                return
+
+        self.changelog_finished.emit(self.markdown_text)
+
+    def _AddChangesToMarkdown(self, build: int, json_dict: dict):
+        changes_set = json_dict["changeSets"]
+
+        if changes_set:
+            items = changes_set[0]["items"]
+            if len(items) > 1:
+                self.markdown_text += f"[#{build}]({JENKINS_BASE_URL}/{build}):  \n"
+                for item in items:
+                    self.markdown_text += f"-  **{item["msg"]}**  \n"
+                self.markdown_text += "\n"
+            elif len(items) == 1:
+                self.markdown_text += (
+                    f"[#{build}]({JENKINS_BASE_URL}/{build}): **{items[0]["msg"]}**\n\n"
+                )
+        else:
+            self.markdown_text += (
+                f"[#{build}]({JENKINS_BASE_URL}/{build}): **No changes.**\n\n"
+            )
 
 
 class Main(QMainWindow, Ui_MainWindow):
@@ -53,7 +104,9 @@ class Main(QMainWindow, Ui_MainWindow):
         self.loading_worker.moveToThread(self.loading_thread)
 
         self.loading_thread.started.connect(self.loading_worker.run)
-        self.loading_worker.changelog_finished.connect(self.on_changelog_received)
+        self.loading_worker.changelog_started.connect(self.on_changelog_started)
+        self.loading_worker.changelog_progress.connect(self.on_changelog_progress)
+        self.loading_worker.changelog_finished.connect(self.on_changelog_finished)
         self.loading_worker.changelog_finished.connect(self.checkUpdateNeeded)
         self.loading_worker.changelog_finished.connect(self.loading_thread.quit)
         self.loading_worker.changelog_finished.connect(self.loading_thread.deleteLater)
@@ -108,7 +161,17 @@ class Main(QMainWindow, Ui_MainWindow):
             self.launchCommandLine()
             self.close()
 
-    def on_changelog_received(self, changelog: str):
+    def on_changelog_started(self, total: int):
+        self.changelogTextBrowser.setMarkdown(
+            f"**Downloading changelog data... (1/{total})**"
+        )
+
+    def on_changelog_progress(self, index: int, total: int):
+        self.changelogTextBrowser.setMarkdown(
+            f"**Downloading changelog data... ({index}/{total})**"
+        )
+
+    def on_changelog_finished(self, changelog: str):
         self.changelogTextBrowser.setMarkdown(changelog)
 
     def on_update_commandline_button_clicked(self):

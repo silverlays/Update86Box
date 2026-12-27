@@ -151,54 +151,22 @@ class Remote:
         worker.run()
 
     @classmethod
-    def getChangelog(cls, local_build: int) -> str:
-        """Get the changelog from the local build until the last build.
+    def getBuildChangelog(cls, build: int) -> dict | str | None:
+        """Get the changelog for a specific build.
 
         Args:
-            installed_build (int): The local build number.
+            build (int): The build number.
 
         Returns:
             str: Return the formatted changelog.
         """
-        cls._markdown_text = ""
-        if local_build == cls._jenkins_last_build:
-            return ""
-        elif local_build == -1:
-            return f"### Too long to be parsed here.  \n####  \n#### Complete changelog can be viewed here: [{JENKINS_BASE_URL}/changes]({JENKINS_BASE_URL}/changes)"
-        else:
-            for current_build in range(cls._jenkins_last_build, local_build, -1):
-                try:
-                    response = requests.get(
-                        f"{JENKINS_BASE_URL}/{current_build}/api/json"
-                    )
-                    if response.status_code == 200:
-                        cls._AddChangesToMarkdown(
-                            current_build, json.loads(response.content)
-                        )
-                except Exception:
-                    cls._markdown_text = "Error during the changelog request."
-            return cls._markdown_text
+        try:
+            response = requests.get(f"{JENKINS_BASE_URL}/{build}/api/json")
+            if response.status_code == 200:
+                return json.loads(response.content) or {}
+        except Exception:
+            return "Error during the changelog request."
 
     @classmethod
     def _buildArtifactURL(cls):
         return f"{JENKINS_BASE_URL}/{cls._jenkins_last_build}/artifact/Windows - x64 (64-bit)/86Box-Windows-64-b{cls._jenkins_last_build}.zip"
-
-    @classmethod
-    def _AddChangesToMarkdown(cls, build: int, json_dict: dict):
-        changes_set = json_dict["changeSets"]
-
-        if changes_set:
-            items = changes_set[0]["items"]
-            if len(items) > 1:
-                cls._markdown_text += f"[#{build}]({JENKINS_BASE_URL}/{build}):  \n"
-                for item in items:
-                    cls._markdown_text += f"-  **{item["msg"]}**  \n"
-                cls._markdown_text += "\n"
-            elif len(items) == 1:
-                cls._markdown_text += (
-                    f"[#{build}]({JENKINS_BASE_URL}/{build}): **{items[0]["msg"]}**\n\n"
-                )
-        else:
-            cls._markdown_text += (
-                f"[#{build}]({JENKINS_BASE_URL}/{build}): **No changes.**\n\n"
-            )

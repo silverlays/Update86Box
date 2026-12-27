@@ -173,7 +173,7 @@ class Ui_MainWindow(object):
         self.lastestBuildLabel.setText("")
         self.updateRomsCheckBox.setText(QCoreApplication.translate("MainWindow", u"Update roms", None))
         self.groupBox.setTitle(QCoreApplication.translate("MainWindow", u"Changelog", None))
-        self.changelogTextBrowser.setMarkdown(QCoreApplication.translate("MainWindow", u"Loading changelog...\n"
+        self.changelogTextBrowser.setMarkdown(QCoreApplication.translate("MainWindow", u"**Loading changelog...**\n"
 "\n"
 "", None))
         self.groupBox_4.setTitle(QCoreApplication.translate("MainWindow", u"Executable launched on exit", None))
